@@ -24,3 +24,5 @@ node_modules/
 serviceKey/
 otherFiles/
 .nnex/pending/
+.agent-steps/
+.nnci/results/
