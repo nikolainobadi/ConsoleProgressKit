@@ -30,6 +30,7 @@ If a listed file cannot be read, say so and do not guess signatures, parameter l
 - **Colors (0.7.0+):** use `LiveProgressDisplay(theme:)` with a `ProgressTheme` to choose the spinner, progress bar, and ✓/✗/`!` colors from the 16 `TerminalColor` values.
 - **Color settings (0.8.0+):** the live display drops colors and dimming under `NO_COLOR`, `TERM=dumb`, or a redirected stderr, even with an explicit theme.
 - **Style final output (0.8.0+):** get a styler from `TerminalCapabilities.textStyler(for: .standardOutput)` and call `styled(_:as:)`; styles don't nest.
+- **Clickable links (0.10.0+):** `styler.link(_:to:fallback:)` for final output and notes, never an activity's title or detail; it returns `fallback` when styling is off, such as under `NO_COLOR`. Use text that makes sense by itself, because some terminals show only the text.
 - **Fit final output to the screen (0.9.0+):** `TerminalCapabilities.size(for: .standardOutput)?.width`, `nil` when piped.
 - **Track work:** `try await display.track("Title") { activity in ... }` shows the activity, then `✓`/`✗` with elapsed time, and returns or rethrows the operation's result.
 - **Report from inside:** `activity.update(detail:)`, `output(line:)`, `progress(completed:total:)`, `markWaiting()`, `markRunning()`.
@@ -38,7 +39,7 @@ If a listed file cannot be read, say so and do not guess signatures, parameter l
 ### Testing
 - **Mock:** pass `MockProgressDisplay()` wherever code takes `any ProgressDisplay`; it writes nothing and runs operations with a working handle.
 - **Assert:** compare `activities` (title, updates, outcome), `notes`, `writtenOutput`, `suspensionCount`, and `terminalWasRestored` against expected values.
-- **Styled text (0.8.0+):** inject `TaggingTextStyler()` and compare the full `<name>text</name>` message.
+- **Styled text (0.8.0+):** inject `TaggingTextStyler()` and compare the full `<name>text</name>` message; links (0.10.0+) become `<link to="address">text</link>`.
 
 ## Examples
 

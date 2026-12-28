@@ -531,7 +531,7 @@ display.writeOutput(styler.styled("PROJ-42", as: .ticketID))
 
 Requires ConsoleProgressKit `0.8.0` or later.
 
-A type that applies a `TextStyle` to text.
+A type that applies a `TextStyle` to text and makes clickable links. `link(_:to:fallback:)` requires `0.10.0` or later.
 
 ```swift
 public protocol TextStyler: Sendable
@@ -542,6 +542,7 @@ public protocol TextStyler: Sendable
 | Method | Returns | Description |
 |--------|---------|-------------|
 | `styled(_ text: String, as style: TextStyle)` | `String` | Returns `text` in `style`. |
+| `link(_ text: String, to url: URL, fallback: String)` | `String` | Returns `text` as a clickable link to `url`, or `fallback` when the styler doesn't make links. Has a default that returns `fallback`, so a custom styler only has to implement `styled(_:as:)`. 0.10.0 or later. |
 | `successLine(_ text: String)` | `String` | Extension. `✅`, a space, and `text` in `.success`. |
 | `warningLine(_ text: String)` | `String` | Extension. `⚠️`, a space, and `text` in `.warning`. |
 | `failureLine(_ text: String)` | `String` | Extension. `❌`, a space, and `text` in `.failure`. |
@@ -553,6 +554,33 @@ Every span ends with a full reset, so text after an inner span loses the outer s
 ```swift
 let line = styler.styled("Ticket ", as: .heading) + styler.styled("PROJ-42", as: .standout)
 ```
+
+### Links
+
+Requires ConsoleProgressKit `0.10.0` or later.
+
+```swift
+import Foundation
+
+let path = "/tmp/build results"
+let folder = URL(filePath: path, directoryHint: .isDirectory)
+let styler = TerminalCapabilities.textStyler(for: .standardOutput)
+let linkText = styler.styled("Open the build results", as: .url)
+
+display.writeOutput(styler.link(linkText, to: folder, fallback: path))
+```
+
+| Styler | Result of `link(_:to:fallback:)` |
+|--------|----------------------------------|
+| `AnsiTextStyler` | `text` inside the OSC 8 escape sequences that open and close a link to `url.absoluteString`. Empty `text` is returned unchanged. |
+| `PlainTextStyler` | `fallback` |
+| `TaggingTextStyler` (tests) | `<link to="address">text</link>` |
+| A custom styler without its own `link` | `fallback` |
+
+- `text` is used exactly as passed and may already be styled, although styles don't nest. The method adds no style of its own.
+- `NO_COLOR` (non-empty), `TERM=dumb`, and output that isn't a terminal turn links off with all other styling, because `textStyler(for:)` then returns `PlainTextStyler`.
+- Some terminals support color but not links. They usually show only `text`, not `fallback`, so use text that makes sense by itself.
+- Use links in final output and notes, not in an activity's title or detail, where a line that's too long for the terminal could be cut inside the link.
 <!-- /type:TextStyler -->
 
 <!-- type:AnsiTextStyler -->
@@ -560,7 +588,7 @@ let line = styler.styled("Ticket ", as: .heading) + styler.styled("PROJ-42", as:
 
 Requires ConsoleProgressKit `0.8.0` or later.
 
-Wraps text in one escape sequence and a reset, whatever the output stream supports. Codes are joined with `;` in a fixed order: bold, dim, underline, color. Empty text, and text in a style with no attributes, is returned unchanged. Prefer `TerminalCapabilities.textStyler(for:)`, which respects the user's terminal and settings.
+Wraps text in one escape sequence and a reset, whatever the output stream supports. Codes are joined with `;` in a fixed order: bold, dim, underline, color. Empty text, and text in a style with no attributes, is returned unchanged. From `0.10.0`, `link(_:to:fallback:)` makes a clickable link and ignores `fallback`. Prefer `TerminalCapabilities.textStyler(for:)`, which respects the user's terminal and settings.
 
 ```swift
 public struct AnsiTextStyler: TextStyler
@@ -576,7 +604,7 @@ public struct AnsiTextStyler: TextStyler
 
 Requires ConsoleProgressKit `0.8.0` or later.
 
-Returns text unchanged.
+Returns text unchanged. From `0.10.0`, `link(_:to:fallback:)` returns `fallback`.
 
 ```swift
 public struct PlainTextStyler: TextStyler
@@ -595,6 +623,7 @@ public struct PlainTextStyler: TextStyler
 - **Choose the display from the terminal** — Use `LiveProgressDisplay` only when `TerminalCapabilities.standardErrorIsTerminal` is true (and the session is interactive); otherwise use `PlainProgressDisplay`. The live display drops colors when stderr isn't a terminal, but it still writes cursor and erase codes, even into a file.
 - **Choose colors when creating the live display** — Pass a `ProgressTheme` to `LiveProgressDisplay(theme:)`. `ProgressDisplay` has no color API, so code that takes `any ProgressDisplay` doesn't need to change, and `PlainProgressDisplay` and `MockProgressDisplay` take no theme.
 - **Choose the styler for the stream the text goes to** — `textStyler(for: .standardOutput)` for `writeOutput(_:)` and `textStyler(for: .standardError)` for `note(_:style:)`; the two can differ when one is redirected.
+- **Put links only in final output and notes** — Use `link(_:to:fallback:)` (0.10.0+) with `writeOutput(_:)` and `note(_:style:)`, never in an activity's title or detail. Choose link text that makes sense by itself, and pass the plain address or path as `fallback` for when `NO_COLOR` or a redirected stream turns links off.
 - **Read the size of the stream the text goes to** — `size(for: .standardOutput)` to fit `writeOutput(_:)` text and `size(for: .standardError)` for progress and notes; stdout is `nil` when piped even when stderr is a terminal.
 - **Write results with `writeOutput(_:)`, not `print`** — `print` writes over the live region; `writeOutput` erases it first and keeps progress on stderr and results on stdout.
 - **Wrap every prompt in `suspended(_:)`** — Otherwise the live region is redrawn over the prompt. It costs nothing with the plain display.
