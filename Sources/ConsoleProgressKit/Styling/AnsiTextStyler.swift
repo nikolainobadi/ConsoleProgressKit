@@ -18,6 +18,10 @@ public struct AnsiTextStyler: TextStyler {
     }
 
     public func link(_ text: String, to url: URL, fallback: String) -> String {
+        guard !text.isEmpty else {
+            return text
+        }
+
         return TerminalStyle.openLink(to: url.absoluteString) + text + TerminalStyle.closeLink
     }
 }
