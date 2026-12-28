@@ -1,4 +1,5 @@
 import Testing
+import Foundation
 @testable import ConsoleProgressKit
 
 struct PlainTextStylerTests {
@@ -20,6 +21,15 @@ struct PlainTextStylerTests {
         let text = "Build"
 
         #expect(sut.styled(text, as: style) == text)
+    }
+
+    @Test
+    func `A link is replaced by its fallback`() throws {
+        let sut = makeSUT()
+        let fallback = "https://example.com/results"
+        let url = try #require(URL(string: fallback))
+
+        #expect(sut.link("Open results", to: url, fallback: fallback) == fallback)
     }
 }
 
