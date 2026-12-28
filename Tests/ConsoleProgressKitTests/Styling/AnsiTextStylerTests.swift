@@ -73,6 +73,14 @@ extension AnsiTextStylerTests {
 
         #expect(sut.link("Open report", to: url, fallback: "Report") == "\u{1B}]8;;file:///tmp/My%20Results/report.html\u{1B}\\Open report\u{1B}]8;;\u{1B}\\")
     }
+
+    @Test
+    func `A link with empty text stays empty`() throws {
+        let sut = makeSUT()
+        let url = try #require(URL(string: "https://example.com/results"))
+
+        #expect(sut.link("", to: url, fallback: "Results") == "")
+    }
 }
 
 // MARK: - SUT
