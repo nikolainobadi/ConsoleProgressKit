@@ -33,6 +33,6 @@ public protocol TextStyler: Sendable {
 public extension TextStyler {
     /// Returns `fallback`, for stylers that don't make links.
     func link(_ text: String, to url: URL, fallback: String) -> String {
-        return ""
+        return fallback
     }
 }
