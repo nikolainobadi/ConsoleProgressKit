@@ -1,4 +1,5 @@
 import Testing
+import Foundation
 @testable import ConsoleProgressKit
 
 struct AnsiTextStylerTests {
@@ -43,6 +44,34 @@ struct AnsiTextStylerTests {
         let sut = makeSUT()
 
         #expect(sut.styled("", as: .title) == "")
+    }
+}
+
+// MARK: - Links
+extension AnsiTextStylerTests {
+    @Test
+    func `A link wraps its text in the escape sequences that open its URL`() throws {
+        let sut = makeSUT()
+        let url = try #require(URL(string: "https://example.com/results"))
+
+        #expect(sut.link("Open results", to: url, fallback: "Results") == "\u{1B}]8;;https://example.com/results\u{1B}\\Open results\u{1B}]8;;\u{1B}\\")
+    }
+
+    @Test
+    func `A link keeps the style its text already has`() throws {
+        let sut = makeSUT()
+        let url = try #require(URL(string: "https://example.com/results"))
+        let text = sut.styled("Open results", as: .url)
+
+        #expect(sut.link(text, to: url, fallback: "Results") == "\u{1B}]8;;https://example.com/results\u{1B}\\\u{1B}[4mOpen results\u{1B}[0m\u{1B}]8;;\u{1B}\\")
+    }
+
+    @Test
+    func `A link to a file encodes the spaces in its path`() {
+        let sut = makeSUT()
+        let url = URL(filePath: "/tmp/My Results/report.html", directoryHint: .notDirectory)
+
+        #expect(sut.link("Open report", to: url, fallback: "Report") == "\u{1B}]8;;file:///tmp/My%20Results/report.html\u{1B}\\Open report\u{1B}]8;;\u{1B}\\")
     }
 }
 
