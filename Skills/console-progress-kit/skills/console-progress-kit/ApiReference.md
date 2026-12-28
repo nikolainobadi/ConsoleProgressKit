@@ -559,15 +559,19 @@ let line = styler.styled("Ticket ", as: .heading) + styler.styled("PROJ-42", as:
 
 Requires ConsoleProgressKit `0.10.0` or later.
 
+Choose the styler for the destination stream. Use `textStyler(for: .standardOutput)` with `writeOutput(_:)` and `textStyler(for: .standardError)` with `note(_:style:)`. The two streams can be redirected independently.
+
 ```swift
 import Foundation
+import ConsoleProgressKit
 
-let path = "/tmp/build results"
-let folder = URL(filePath: path, directoryHint: .isDirectory)
-let styler = TerminalCapabilities.textStyler(for: .standardOutput)
-let linkText = styler.styled("Open the build results", as: .url)
+func writeBuildResultsLink(path: String, display: any ProgressDisplay) {
+    let folder = URL(filePath: path, directoryHint: .isDirectory)
+    let styler = TerminalCapabilities.textStyler(for: .standardOutput)
+    let linkText = styler.styled("Open the build results", as: .url)
 
-display.writeOutput(styler.link(linkText, to: folder, fallback: path))
+    display.writeOutput(styler.link(linkText, to: folder, fallback: path))
+}
 ```
 
 | Styler | Result of `link(_:to:fallback:)` |
@@ -579,7 +583,7 @@ display.writeOutput(styler.link(linkText, to: folder, fallback: path))
 
 - `text` is used exactly as passed and may already be styled, although styles don't nest. The method adds no style of its own.
 - `NO_COLOR` (non-empty), `TERM=dumb`, and output that isn't a terminal turn links off with all other styling, because `textStyler(for:)` then returns `PlainTextStyler`.
-- Some terminals support color but not links. They usually show only `text`, not `fallback`, so use text that makes sense by itself.
+- `textStyler(for:)` selects a styler based on color support. A terminal can display ANSI colors and still show a link as just its label, so choose text that makes sense by itself.
 - Use links in final output and notes, not in an activity's title or detail, where a line that's too long for the terminal could be cut inside the link.
 <!-- /type:TextStyler -->
 

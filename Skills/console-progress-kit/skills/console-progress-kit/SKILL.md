@@ -1,13 +1,13 @@
 ---
 name: console-progress-kit
-description: ConsoleProgressKit Swift API reference for showing progress in command-line tools — live spinners, progress bars, and plain log lines on stderr. USE WHEN using ConsoleProgressKit, ProgressDisplay, LiveProgressDisplay, PlainProgressDisplay, ActivityHandle, track(_:operation:), NoteStyle, ProgressTheme, TerminalColor, TerminalCapabilities, TerminalStream, TextStyle, TextStyler, AnsiTextStyler, PlainTextStyler, ConsoleProgressTesting, MockProgressDisplay, RecordedActivity, TaggingTextStyler, OR adding spinners, progress bars, or progress output to a Swift CLI, OR choosing spinner, progress bar, or status symbol colors, OR coloring or styling a Swift CLI's final output, OR honoring NO_COLOR, OR testing code that reports progress through a ProgressDisplay.
+description: ConsoleProgressKit Swift API reference for showing progress in command-line tools — live spinners, progress bars, and plain log lines on stderr. USE WHEN using ConsoleProgressKit, ProgressDisplay, LiveProgressDisplay, PlainProgressDisplay, ActivityHandle, track(_:operation:), NoteStyle, ProgressTheme, TerminalColor, TerminalCapabilities, TerminalStream, TextStyle, TextStyler, AnsiTextStyler, PlainTextStyler, ConsoleProgressTesting, MockProgressDisplay, RecordedActivity, TaggingTextStyler, OR adding spinners, progress bars, or progress output to a Swift CLI, OR choosing spinner, progress bar, or status symbol colors, OR coloring or styling a Swift CLI's final output, OR adding clickable terminal links, OR honoring NO_COLOR, OR testing code that reports progress through a ProgressDisplay.
 ---
 
 # ConsoleProgressKit
 
 Shows what a long-running Swift command is doing: animated spinner lines on an interactive terminal, or plain one-line-per-event output for pipes and CI, always on stderr so stdout stays clean.
 
-**Dependency:** `.package(url: "https://github.com/nikolainobadi/ConsoleProgressKit", from: "0.9.0")`
+**Dependency:** `.package(url: "https://github.com/nikolainobadi/ConsoleProgressKit", from: "0.10.0")`
 **Products:** `ConsoleProgressKit` (production), `ConsoleProgressTesting` (test helpers, 0.6.0+)
 **Platforms:** macOS 15+ | **Swift:** 6.4+
 <!-- package_path: /Users/nelixpro/Desktop/ConsoleProgressKit -->
@@ -30,7 +30,7 @@ If a listed file cannot be read, say so and do not guess signatures, parameter l
 - **Colors (0.7.0+):** use `LiveProgressDisplay(theme:)` with a `ProgressTheme` to choose the spinner, progress bar, and ✓/✗/`!` colors from the 16 `TerminalColor` values.
 - **Color settings (0.8.0+):** the live display drops colors and dimming under `NO_COLOR`, `TERM=dumb`, or a redirected stderr, even with an explicit theme.
 - **Style final output (0.8.0+):** get a styler from `TerminalCapabilities.textStyler(for: .standardOutput)` and call `styled(_:as:)`; styles don't nest.
-- **Clickable links (0.10.0+):** `styler.link(_:to:fallback:)` for final output and notes, never an activity's title or detail; it returns `fallback` when styling is off, such as under `NO_COLOR`. Use text that makes sense by itself, because some terminals show only the text.
+- **Clickable links (0.10.0+):** Use `styler.link(_:to:fallback:)` with a styler for `.standardOutput` when calling `writeOutput(_:)` or `.standardError` when calling `note(_:style:)`. Activity titles and details can be truncated, so keep links out of them. The plain styler returns `fallback`. Some terminals show only the link text, so give it a meaningful label.
 - **Fit final output to the screen (0.9.0+):** `TerminalCapabilities.size(for: .standardOutput)?.width`, `nil` when piped.
 - **Track work:** `try await display.track("Title") { activity in ... }` shows the activity, then `✓`/`✗` with elapsed time, and returns or rethrows the operation's result.
 - **Report from inside:** `activity.update(detail:)`, `output(line:)`, `progress(completed:total:)`, `markWaiting()`, `markRunning()`.
@@ -48,5 +48,6 @@ If a listed file cannot be read, say so and do not guess signatures, parameter l
 - "Show build log lines under the running step" -> Loads `ApiReference.md` (`output(line:)`)
 - "Make my CLI's spinner cyan" -> Loads `ApiReference.md` (`ProgressTheme`, `LiveProgressDisplay(theme:)`)
 - "Color my CLI's final report" -> Loads `ApiReference.md` (`TextStyle`, `TextStyler`, `TerminalCapabilities.textStyler(for:)`)
+- "Make the report path clickable in my CLI's output" -> Loads `ApiReference.md` (`TextStyler.link(_:to:fallback:)`, `TerminalCapabilities.textStyler(for:)`)
 - "Wrap or truncate my CLI's output to the terminal width" -> Loads `ApiReference.md` (`TerminalCapabilities.size(for:)`, `TerminalSize`)
 - "How do I test that my command reports upload progress?" -> Loads `TestingReference.md` (`MockProgressDisplay`, `RecordedActivity`)

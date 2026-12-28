@@ -7,9 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-28
+
 ### Added
-- Add `link(_:to:fallback:)` to `TextStyler` to make clickable links in final output and notes (not in an activity's title or detail); it returns the fallback text when styling is off, such as when `NO_COLOR` is set to a non-empty value. Some terminals show only the link's text, so use text that makes sense by itself. Custom stylers return the fallback unless they add their own version
-- `TaggingTextStyler` tags links as `<link to="address">text</link>`
+- Add `link(_:to:fallback:)` to `TextStyler` to make clickable links in final output and notes. Keep links out of activity titles and details, where long lines may be truncated. Use link text that makes sense by itself for terminals that only show the text.
+- Use `TerminalCapabilities.textStyler(for:)` to get fallback text when `NO_COLOR` is non-empty, `TERM` is `dumb`, or the stream is redirected. Custom stylers return the fallback unless they implement their own link method.
+- `TaggingTextStyler` tags links as `<link to="address">text</link>` for assertions.
+- Try a web link in a note and a folder link in final output with the demo's `--scenario links` option.
 
 ## [0.9.1] - 2026-11-27
 
@@ -77,7 +81,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add `ConsoleColor` with green, yellow, blue, magenta, and cyan options
 - Require Swift 6.0
 
-[Unreleased]: https://github.com/nikolainobadi/ConsoleProgressKit/compare/0.9.1...HEAD
+[Unreleased]: https://github.com/nikolainobadi/ConsoleProgressKit/compare/0.10.0...HEAD
+[0.10.0]: https://github.com/nikolainobadi/ConsoleProgressKit/compare/0.9.1...0.10.0
 [0.9.1]: https://github.com/nikolainobadi/ConsoleProgressKit/compare/0.9.0...0.9.1
 [0.9.0]: https://github.com/nikolainobadi/ConsoleProgressKit/compare/0.8.0...0.9.0
 [0.8.0]: https://github.com/nikolainobadi/ConsoleProgressKit/compare/0.7.0...0.8.0

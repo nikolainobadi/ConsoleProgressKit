@@ -51,10 +51,10 @@ open Package.swift
 - `TerminalCapabilities.size(for:)` reads a `TerminalStream`'s terminal size, `nil` when it isn't a terminal; `standardErrorSize` wraps `size(for: .standardError)`
 - Choose `.standardOutput` for `writeOutput(_:)` text and `.standardError` for `note(_:style:)` text; styling is disabled for non-terminal streams, non-empty `NO_COLOR`, or `TERM=dumb`, including bold, dim, and underline
 - `AnsiTextStyler()` applies ANSI styling without checking terminal capabilities; styled spans do not nest, so style adjacent pieces separately and join them
-- `link(_:to:fallback:)` makes a clickable link in `AnsiTextStyler`; `PlainTextStyler`, and any styler without its own version, returns `fallback`, so a non-empty `NO_COLOR` turns links off too. A link's text may already be styled, although styles don't nest
+- `link(_:to:fallback:)` wraps text in an OSC 8 hyperlink in `AnsiTextStyler`. The text may already be styled. `PlainTextStyler` and custom stylers that use the default implementation return `fallback` as passed. `textStyler(for:)` uses that fallback behavior for non-terminal streams, non-empty `NO_COLOR`, or `TERM=dumb`
 - Use links in final output and notes, not in an activity's title or detail, because `LineFitter` could cut a line inside the link. Some terminals support color but not links and usually show only the link's text, so use text that makes sense by itself
 - Escape codes, including the sequences that open and close a link, live only in `TerminalStyle` and `TerminalColor`
-- `TaggingTextStyler` (`ConsoleProgressTesting`) tags text with style names, and links with their address, for tests
+- `TaggingTextStyler` (`ConsoleProgressTesting`) tags text with style names and formats links as `<link to="address">text</link>` for assertions. Use `PlainTextStyler` to assert the fallback
 
 **MockProgressDisplay** (`Sources/ConsoleProgressTesting/MockProgressDisplay.swift`)
 - Ships in the separate `ConsoleProgressTesting` product, which re-exports `ConsoleProgressKit`
@@ -85,6 +85,8 @@ open Package.swift
 - `ConsoleProgressTesting` depends on `package` access (`ActivityHandle.init(send:)`, `ActivityUpdate`); keep those `package`, not `public`
 - Both library targets enable `NonisolatedNonsendingByDefault` to preserve caller isolation for async operations
 - The root package exports the library; `Demo/` is a separate package with the `progress-demo` executable and its own external dependencies
+- The demo's `links` scenario shows a web link in a stderr note and a file link in final stdout output
+- `.nnci/nnci.json` defines the `ConsoleProgressKit-Package` job and scheme for the arm64 macOS `My Mac` destination
 
 ## Claude Code Skill
 

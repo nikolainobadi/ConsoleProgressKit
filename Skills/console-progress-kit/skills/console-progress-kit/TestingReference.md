@@ -201,17 +201,26 @@ public struct TaggingTextStyler: TextStyler
 | `init()` | Creates a styler. |
 
 ```swift
-import Foundation // for URL
-
 let styler = TaggingTextStyler()
 
 #expect(styler.styled("Build", as: .title) == "<title>Build</title>")
 #expect(styler.successLine("Done") == "✅ <success>Done</success>")
+```
 
-let url = try #require(URL(string: "https://example.com"))
+```swift
+import Foundation
+import Testing
+import ConsoleProgressTesting
 
-#expect(styler.link("Docs", to: url, fallback: "https://example.com") == "<link to=\"https://example.com\">Docs</link>")
-#expect(PlainTextStyler().link("Docs", to: url, fallback: "https://example.com") == "https://example.com")
+@Test
+func formatsDocumentationLink() throws {
+    let address = "https://example.com"
+    let url = try #require(URL(string: address))
+    let styler = TaggingTextStyler()
+
+    #expect(styler.link("Docs", to: url, fallback: address) == "<link to=\"https://example.com\">Docs</link>")
+    #expect(PlainTextStyler().link("Docs", to: url, fallback: address) == address)
+}
 ```
 <!-- /type:TaggingTextStyler -->
 

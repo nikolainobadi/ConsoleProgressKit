@@ -17,6 +17,7 @@ ConsoleProgressKit is a lightweight Swift Package Manager library providing acti
 - **Custom colors** for the live display's spinner, progress bars, and status symbols
 - **Honors `NO_COLOR`** and turns off color and dimming on dumb terminals and redirected streams
 - **Styled command output** with standard and custom text styles
+- **Clickable links** in command results and notes, with plain-text fallbacks
 - **Plain output** without animation or escape codes for logs and pipes
 - **Separate output streams** - progress on stderr and command results on stdout
 - **Zero dependencies** - pure Swift implementation
@@ -35,7 +36,7 @@ ConsoleProgressKit is a lightweight Swift Package Manager library providing acti
 Add the package to your `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/nikolainobadi/ConsoleProgressKit", from: "0.9.1")
+.package(url: "https://github.com/nikolainobadi/ConsoleProgressKit", from: "0.10.0")
 ```
 
 Then include it in your target:
