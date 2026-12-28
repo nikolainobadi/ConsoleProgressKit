@@ -70,6 +70,8 @@ struct ProgressDemo: NnRootCommand {
         case .styledReport:
             try await display.track("Preparing the release report", operation: { _ in try await Task.sleep(for: .seconds(1)) })
             Self.writeStyledReport(display: display, styler: TerminalCapabilities.textStyler(for: .standardOutput))
+        case .links:
+            try await runLinks(display: display, noteStyler: TerminalCapabilities.textStyler(for: .standardError), outputStyler: TerminalCapabilities.textStyler(for: .standardOutput))
         }
     }
 }
@@ -112,6 +114,25 @@ private extension ProgressDemo {
         ]
 
         lines.forEach { display.writeOutput($0) }
+    }
+
+    func runLinks(display: any ProgressDisplay, noteStyler: any TextStyler, outputStyler: any TextStyler) async throws {
+        let address = "https://example.com"
+
+        guard let url = URL(string: address) else {
+            throw ProgressDemoError.invalidAddress
+        }
+
+        let folder = URL(filePath: FileManager.default.currentDirectoryPath, directoryHint: .isDirectory)
+        let noteLink = Self.makeLink(text: "the example site", url: url, fallback: address, styler: noteStyler)
+        let folderLink = Self.makeLink(text: "Open the current folder", url: folder, fallback: folder.path(percentEncoded: false), styler: outputStyler)
+
+        try await display.track(Self.buildAndTestTitle, operation: { _ in try await Self.simulateWork(display: display, noteAfter: .seconds(1), note: "Read more at " + noteLink, style: .info, remaining: .seconds(2)) })
+        display.writeOutput(folderLink)
+    }
+
+    static func makeLink(text: String, url: URL, fallback: String, styler: any TextStyler) -> String {
+        return styler.link(styler.styled(text, as: .url), to: url, fallback: fallback)
     }
 
     static func simulateWork(display: any ProgressDisplay, noteAfter delay: Duration, note: String, style: NoteStyle, remaining: Duration) async throws {
@@ -446,6 +467,7 @@ enum ProgressDemoScenario: String, CaseIterable, ExpressibleByArgument {
     case interrupt = "interrupt"
     case interruptDuringPrompt = "interrupt-during-prompt"
     case styledReport = "styled-report"
+    case links
 }
 
 // MARK: - DisplayablePickerItem
@@ -490,12 +512,15 @@ extension ProgressDemoScenario: DisplayablePickerItem {
             return "Ctrl-C during a prompt while a child process runs"
         case .styledReport:
             return "Styled report written to stdout after a step"
+        case .links:
+            return "Links in a note and in final output"
         }
     }
 }
 
 enum ProgressDemoError: Error {
     case simulatedFailure
+    case invalidAddress
 }
 
 // MARK: - LocalizedError
@@ -504,6 +529,8 @@ extension ProgressDemoError: LocalizedError {
         switch self {
         case .simulatedFailure:
             return "The simulated activity failed on purpose."
+        case .invalidAddress:
+            return "The demo's link address isn't a valid URL."
         }
     }
 }
