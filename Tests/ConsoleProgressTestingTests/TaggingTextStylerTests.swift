@@ -1,4 +1,5 @@
 import Testing
+import Foundation
 @testable import ConsoleProgressTesting
 
 struct TaggingTextStylerTests {
@@ -22,6 +23,14 @@ struct TaggingTextStylerTests {
         let sut = makeSUT()
 
         #expect(sut.successLine("Done") == "✅ <success>Done</success>")
+    }
+
+    @Test
+    func `A link is tagged with its address`() throws {
+        let sut = makeSUT()
+        let url = try #require(URL(string: "https://example.com/results"))
+
+        #expect(sut.link("Open results", to: url, fallback: "Results") == "<link to=\"https://example.com/results\">Open results</link>")
     }
 }
 

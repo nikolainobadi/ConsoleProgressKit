@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Add `link(_:to:fallback:)` to `TextStyler` to make clickable links in final output and notes (not in an activity's title or detail); it returns the fallback text when styling is off, such as when `NO_COLOR` is set to a non-empty value. Some terminals show only the link's text, so use text that makes sense by itself. Custom stylers return the fallback unless they add their own version
+- `TaggingTextStyler` tags links as `<link to="address">text</link>`
+
 ## [0.9.1] - 2026-11-27
 
 ### Changed

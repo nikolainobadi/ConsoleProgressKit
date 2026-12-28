@@ -159,6 +159,21 @@ Styles don't nest, because every span ends with a full reset. Style adjacent pie
 let line = styler.styled("Ticket ", as: .heading) + styler.styled("PROJ-42", as: .ticketID)
 ```
 
+Make a clickable link with `link(_:to:fallback:)`. Its text can already be styled, even though styles don't nest:
+
+```swift
+import Foundation
+
+let folder = URL(filePath: "/tmp/build results", directoryHint: .isDirectory)
+let linkText = styler.styled("Open the build results", as: .url)
+
+display.writeOutput(styler.link(linkText, to: folder, fallback: "/tmp/build results"))
+```
+
+When styling is off, such as when `NO_COLOR` is set to a non-empty value or the output is piped, the styler returns `fallback` exactly as passed. Some terminals support color but not links, and usually show only the link's text, so use text that makes sense by itself.
+
+Use links in final output and notes, not in an activity's title or detail, where a line that's too long for the terminal could be cut inside the link.
+
 ## Testing
 
 The `ConsoleProgressTesting` product provides `MockProgressDisplay`, a display that writes nothing and records what your code reported. Add it to a test target:
@@ -193,7 +208,7 @@ try await Uploader(display: display).upload(["a.zip", "b.zip"])
 
 The mock also records notes, `writeOutput(_:)` text, prompt suspensions, and whether `restoreTerminal()` was called.
 
-To check styled text, inject `TaggingTextStyler`, which wraps text as `<name>text</name>`, and compare the full message.
+To check styled text, inject `TaggingTextStyler`, which wraps text as `<name>text</name>` and links as `<link to="address">text</link>`, and compare the full message. The link tag leaves out the fallback; check that with `PlainTextStyler`.
 
 ## Architecture
 
@@ -216,8 +231,8 @@ To check styled text, inject `TaggingTextStyler`, which wraps text as `<name>tex
 - Set when the display is created
 
 **TextStyle and TextStyler**
-- `TextStyle` describes how text looks; `TextStyler` applies it
-- `AnsiTextStyler` writes escape codes and `PlainTextStyler` returns text unchanged
+- `TextStyle` describes how text looks; `TextStyler` applies it and makes clickable links
+- `AnsiTextStyler` writes escape codes; `PlainTextStyler` returns text unchanged and a link's fallback
 
 ### Terminal Output Management
 

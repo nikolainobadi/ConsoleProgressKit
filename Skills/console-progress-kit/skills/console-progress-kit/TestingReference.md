@@ -190,6 +190,8 @@ Requires ConsoleProgressKit `0.8.0` or later.
 
 A `TextStyler` for tests that wraps text as `<name>text</name>`, using the style's `name`. Comparing a full tagged message checks that each piece got the right style and that no span sits inside another. Give custom styles distinct names.
 
+From `0.10.0`, `link(_:to:fallback:)` returns `<link to="address">text</link>`, with `url.absoluteString` as the address. The fallback is left out, so check it with `PlainTextStyler`, which returns only the fallback.
+
 ```swift
 public struct TaggingTextStyler: TextStyler
 ```
@@ -199,10 +201,17 @@ public struct TaggingTextStyler: TextStyler
 | `init()` | Creates a styler. |
 
 ```swift
+import Foundation // for URL
+
 let styler = TaggingTextStyler()
 
 #expect(styler.styled("Build", as: .title) == "<title>Build</title>")
 #expect(styler.successLine("Done") == "✅ <success>Done</success>")
+
+let url = try #require(URL(string: "https://example.com"))
+
+#expect(styler.link("Docs", to: url, fallback: "https://example.com") == "<link to=\"https://example.com\">Docs</link>")
+#expect(PlainTextStyler().link("Docs", to: url, fallback: "https://example.com") == "https://example.com")
 ```
 <!-- /type:TaggingTextStyler -->
 

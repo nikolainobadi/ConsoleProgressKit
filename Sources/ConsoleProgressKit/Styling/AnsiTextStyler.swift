@@ -1,4 +1,6 @@
-/// Styles text with ANSI escape codes, whatever the output stream supports.
+import Foundation
+
+/// Styles text and makes links with ANSI escape codes, whatever the output stream supports.
 ///
 /// Use ``TerminalCapabilities/textStyler(for:)`` to respect the user's terminal and settings. Empty
 /// text, and text in a style with no attributes, is returned unchanged.
@@ -13,6 +15,14 @@ public struct AnsiTextStyler: TextStyler {
         }
 
         return TerminalStyle.apply(TerminalStyle.sgr(codes), to: text)
+    }
+
+    public func link(_ text: String, to url: URL, fallback: String) -> String {
+        guard !text.isEmpty else {
+            return text
+        }
+
+        return TerminalStyle.openLink(to: url.absoluteString) + text + TerminalStyle.closeLink
     }
 }
 

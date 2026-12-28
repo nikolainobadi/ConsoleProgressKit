@@ -7,9 +7,15 @@ enum TerminalStyle {
     static let hideCursor = "\u{1B}[?25l"
     static let showCursor = "\u{1B}[?25h"
     static let clearToEndOfScreen = "\u{1B}[J"
+    static let closeLink = openLink(to: "")
 
     static func cursorUp(_ lineCount: Int) -> String {
         return "\u{1B}[\(lineCount)A"
+    }
+
+    /// Builds the OSC 8 sequence that makes the text after it a link to `address`, up to `closeLink`.
+    static func openLink(to address: String) -> String {
+        return "\u{1B}]8;;" + address + "\u{1B}\\"
     }
 
     /// Builds one escape sequence that turns on every code in `codes`.
